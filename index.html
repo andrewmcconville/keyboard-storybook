@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skeuomorphic Echoes — Storybook</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400;1,9..144,700;1,9..144,900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --shelf-bg: #1e1236;
+    --shelf-glow-1: rgba(255,120,200,0.08);
+    --shelf-glow-2: rgba(100,200,255,0.06);
+    --shelf-wood: #5c3820;
+    --shelf-wood-hi: #7a4e2e;
+    --shelf-text: #f0e8ff;
+    --shelf-text-soft: rgba(240,232,255,0.5);
+
+    --b1-primary: #2a7fff;
+    --b1-dark: #1a4ea0;
+    --b1-light: #e0f0ff;
+    --b1-bg: #eaf4ff;
+    --b1-page: #f5f9ff;
+    --b1-pop: #ff6b3d;
+    --b1-pop-soft: rgba(255,107,61,0.12);
+    --b1-accent2: #ffc840;
+    --b1-accent2-soft: rgba(255,200,64,0.15);
+    --b1-green: #36b576;
+    --b1-green-soft: rgba(54,181,118,0.1);
+    --b1-pink: #ff5ea0;
+    --b1-pink-soft: rgba(255,94,160,0.1);
+
+    --b2-primary: #ff4d6a;
+    --b3-primary: #00c472;
+    --b4-primary: #9055ff;
+    --b5-primary: #ff8c1a;
+    --b5-dark: #c06a00;
+
+    --page-cream: #fffcf5;
+    --page-tan: #e8dcc8;
+    --text-dark: #1a1028;
+    --text-story: #3a2e48;
+    --text-muted: #7a6e88;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--shelf-bg);
+    font-family: 'Baloo 2', cursive, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================ BOOKSHELF ============================================ */
+
+  .bookshelf-view {
+    height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:40px; position:relative;
+    background: radial-gradient(ellipse at 30% 20%,var(--shelf-glow-1) 0%,transparent 50%), radial-gradient(ellipse at 70% 80%,var(--shelf-glow-2) 0%,transparent 50%), var(--shelf-bg);
+  }
+  .bookshelf-view::before { content:''; position:absolute; width:200px; height:200px; top:8%; left:5%; border-radius:50%; background:radial-gradient(circle,rgba(255,200,64,0.07) 0%,transparent 70%); pointer-events:none; }
+  .bookshelf-view::after { content:''; position:absolute; width:260px; height:260px; bottom:10%; right:8%; border-radius:50%; background:radial-gradient(circle,rgba(144,85,255,0.06) 0%,transparent 70%); pointer-events:none; }
+
+  .shelf-title { font-family:'Fraunces',serif; font-size:48px; font-weight:900; color:var(--shelf-text); text-align:center; margin-bottom:2px; letter-spacing:-1px; }
+  .shelf-title em { font-style:italic; background:linear-gradient(135deg,#ffc840,#ff6b3d,#ff5ea0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .shelf-subtitle { font-family:'Caveat',cursive; font-size:24px; color:var(--shelf-text-soft); text-align:center; margin-bottom:52px; }
+
+  .shelf-row { display:flex; align-items:flex-end; justify-content:center; gap:20px; padding:0 20px 22px; position:relative; margin-bottom:8px; }
+  .shelf-plank { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:780px; height:16px; background:linear-gradient(180deg,var(--shelf-wood-hi),var(--shelf-wood)); border-radius:3px 3px 6px 6px; box-shadow:0 6px 18px rgba(0,0,0,0.4),0 1px 0 rgba(255,255,255,0.06) inset; }
+
+  .book-spine { width:116px; height:174px; border-radius:6px 12px 12px 6px; cursor:pointer; position:relative; transition:all 0.35s cubic-bezier(0.2,0,0,1); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px 10px; text-align:center; overflow:hidden; }
+  .book-spine::before { content:''; position:absolute; left:0; top:0; bottom:0; width:8px; background:linear-gradient(90deg,rgba(0,0,0,0.2),rgba(0,0,0,0.06),transparent); border-radius:6px 0 0 6px; }
+  .book-spine::after { content:''; position:absolute; right:0; top:10px; bottom:10px; width:3px; background:rgba(255,255,255,0.1); border-radius:2px; }
+
+  .book-1 { background:linear-gradient(160deg,#4a9aff,var(--b1-primary),#1a6adf); box-shadow:-2px 0 4px rgba(0,0,0,0.2) inset,3px 4px 14px rgba(42,127,255,0.3); }
+  .book-2 { background:linear-gradient(160deg,#ff6a8a,var(--b2-primary),#e03060); box-shadow:-2px 0 4px rgba(0,0,0,0.2) inset,3px 4px 14px rgba(255,77,106,0.25); }
+  .book-3 { background:linear-gradient(160deg,#30e090,var(--b3-primary),#00a060); box-shadow:-2px 0 4px rgba(0,0,0,0.2) inset,3px 4px 14px rgba(0,196,114,0.25); }
+  .book-4 { background:linear-gradient(160deg,#b080ff,var(--b4-primary),#7040d0); box-shadow:-2px 0 4px rgba(0,0,0,0.2) inset,3px 4px 14px rgba(144,85,255,0.25); }
+  .book-5 { background:linear-gradient(160deg,#ffaa40,var(--b5-primary),#e07000); box-shadow:-2px 0 4px rgba(0,0,0,0.2) inset,3px 4px 14px rgba(255,140,26,0.25); }
+
+  .book-spine:hover { transform:translateY(-18px) rotate(-3deg); }
+  .book-spine.coming-soon {
+    width: 72px;
+    height: 120px;
+    opacity: 0.35;
+    filter: saturate(0.15) brightness(0.7);
+    cursor: pointer;
+    position: relative;
+    padding: 10px 6px;
+    box-shadow: -2px 0 4px rgba(0,0,0,0.2) inset, 1px 2px 6px rgba(0,0,0,0.15) !important;
+  }
+  .book-spine.coming-soon .spine-number { font-size: 18px; margin-bottom: 3px; }
+  .book-spine.coming-soon .spine-title { font-size: 9px; margin-bottom: 2px; }
+  .book-spine.coming-soon .spine-accent { display: none; }
+  .book-spine.coming-soon .spine-locked-tag { font-size: 9px; }
+  .book-spine.coming-soon::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 10px; bottom: 10px;
+    width: 2px;
+    background: rgba(255,255,255,0.03);
+  }
+  .book-spine.coming-soon:hover {
+    opacity: 0.55;
+    filter: saturate(0.3) brightness(0.8);
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+
+  .spine-number { font-family:'Fraunces',serif; font-size:28px; font-weight:900; color:rgba(255,255,255,0.2); line-height:1; margin-bottom:6px; }
+  .spine-title { font-family:'Baloo 2',cursive; font-size:12px; font-weight:700; color:rgba(255,255,255,0.95); line-height:1.2; margin-bottom:4px; }
+  .spine-accent { font-family:'Caveat',cursive; font-size:13px; color:rgba(255,255,255,0.5); }
+  .spine-locked-tag { font-family:'Caveat',cursive; font-size:11px; color:rgba(255,255,255,0.3); margin-top:auto; font-style:italic; }
+
+  .shelf-hint { font-family:'Caveat',cursive; font-size:22px; color:var(--shelf-text-soft); margin-top:40px; animation:wiggle 3s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100%{transform:rotate(-1deg);} 50%{transform:rotate(1deg);} }
+  .bookshelf-view .book-spine { animation:popIn 0.5s cubic-bezier(0.2,0,0,1) both; }
+  .bookshelf-view .book-spine:nth-child(1){animation-delay:.05s;} .bookshelf-view .book-spine:nth-child(2){animation-delay:.1s;} .bookshelf-view .book-spine:nth-child(3){animation-delay:.15s;} .bookshelf-view .book-spine:nth-child(4){animation-delay:.2s;} .bookshelf-view .book-spine:nth-child(5){animation-delay:.25s;}
+  @keyframes popIn { from{opacity:0;transform:translateY(30px) scale(0.9);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+  /* ============================================ BOOK VIEW ============================================ */
+
+  .book-view { height:100vh; display:none; align-items:center; justify-content:center; background: radial-gradient(ellipse at 40% 40%,rgba(42,127,255,0.06) 0%,transparent 50%), radial-gradient(ellipse at 70% 70%,rgba(255,94,160,0.04) 0%,transparent 50%), var(--shelf-bg); padding:24px; position:relative; }
+  .book-view.active { display:flex; animation:fadeIn 0.4s ease both; }
+
+  .book-wrapper { display:flex; flex-direction:column; align-items:center; gap:0; }
+
+  .open-book { width:920px; max-width:95vw; height:560px; max-height:68vh; display:flex; position:relative; filter:drop-shadow(0 12px 40px rgba(0,0,0,0.4)); }
+
+  .page-left,.page-right { flex:1; padding:36px 32px; overflow-y:auto; position:relative; }
+  .page-left::-webkit-scrollbar,.page-right::-webkit-scrollbar { width:4px; }
+  .page-left::-webkit-scrollbar-thumb,.page-right::-webkit-scrollbar-thumb { background:var(--page-tan); border-radius:2px; }
+  .page-left { background:var(--page-cream); border-radius:12px 0 0 12px; box-shadow:inset -6px 0 18px rgba(0,0,0,0.04); border-right:1px solid var(--page-tan); }
+  .page-right { background:var(--page-cream); border-radius:0 12px 12px 0; box-shadow:inset 6px 0 18px rgba(0,0,0,0.04); }
+
+  .book-spine-center { position:absolute; left:50%; top:6px; bottom:6px; width:6px; transform:translateX(-50%); background:linear-gradient(180deg,var(--page-tan),#d8ccb8,var(--page-tan)); z-index:5; border-radius:3px; box-shadow:-3px 0 8px rgba(0,0,0,0.05),3px 0 8px rgba(0,0,0,0.05); }
+
+  .page-number { position:absolute; bottom:14px; font-family:'Fraunces',serif; font-size:13px; color:var(--page-tan); font-style:italic; }
+  .page-left .page-number { left:32px; }
+  .page-right .page-number { right:32px; }
+
+  .back-to-shelf { position:absolute; top:18px; left:22px; font-family:'Caveat',cursive; font-size:20px; color:var(--shelf-text-soft); background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:8px; transition:color 0.2s,gap 0.2s; z-index:20; }
+  .back-to-shelf:hover { color:var(--shelf-text); gap:12px; }
+
+  .page-nav { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:14px; z-index:20; }
+  .page-btn { font-family:'Baloo 2',cursive; font-size:14px; font-weight:600; color:#fff; background:var(--b1-primary); border:none; padding:8px 22px; border-radius:24px; cursor:pointer; transition:all 0.2s; box-shadow:0 3px 10px rgba(42,127,255,0.3); }
+  .page-btn:hover { transform:translateY(-2px); box-shadow:0 5px 16px rgba(42,127,255,0.4); }
+  .page-btn.disabled { opacity:0.3; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* ============================================ CONTENT STYLES ============================================ */
+
+  /* Cover */
+  .cover-page { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100%; position:relative; }
+  .cover-badge { font-family:'Baloo 2',cursive; font-size:11px; font-weight:700; color:#fff; background:var(--b1-primary); padding:4px 14px; border-radius:20px; display:inline-block; margin-bottom:20px; }
+  .cover-big { font-family:'Fraunces',serif; font-size:54px; font-weight:900; color:var(--text-dark); line-height:0.9; letter-spacing:-2px; margin-bottom:4px; }
+  .cover-big-color { font-family:'Fraunces',serif; font-size:54px; font-weight:900; font-style:italic; line-height:0.9; letter-spacing:-2px; margin-bottom:16px; background:linear-gradient(135deg,var(--b1-primary),var(--b1-pop)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .cover-squiggle { width:60px; height:6px; background:var(--b1-accent2); border-radius:3px; margin:0 auto 18px; }
+  .cover-tagline { font-family:'Caveat',cursive; font-size:26px; color:var(--text-muted); }
+  .cover-era { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-top:8px; }
+  .corner-dot { position:absolute; width:14px; height:14px; border-radius:50%; opacity:0.15; }
+  .corner-dot.tl{top:18px;left:18px;background:var(--b1-primary);} .corner-dot.tr{top:18px;right:18px;background:var(--b1-pop);} .corner-dot.bl{bottom:18px;left:18px;background:var(--b1-accent2);} .corner-dot.br{bottom:18px;right:18px;background:var(--b1-green);}
+
+  /* TOC */
+  .toc-page { padding-top:20px; }
+  .toc-header { font-family:'Fraunces',serif; font-size:26px; font-weight:900; font-style:italic; color:var(--text-dark); margin-bottom:6px; }
+  .toc-intro { font-size:14px; line-height:1.65; color:var(--text-story); font-weight:500; margin-bottom:24px; }
+  .toc-entry { display:flex; align-items:center; gap:12px; padding:10px; border-radius:10px; cursor:pointer; transition:background 0.2s,transform 0.15s; margin-bottom:2px; }
+  .toc-entry:hover { background:var(--b1-bg); transform:translateX(4px); }
+  .toc-num-bubble { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:16px; font-weight:800; color:#fff; flex-shrink:0; transition:transform 0.2s; }
+  .toc-entry:hover .toc-num-bubble { transform:scale(1.1); }
+  .toc-num-bubble.c1{background:var(--b1-primary);} .toc-num-bubble.c2{background:var(--b1-pop);} .toc-num-bubble.c3{background:var(--b1-accent2);color:var(--text-dark);} .toc-num-bubble.c4{background:var(--b1-green);} .toc-num-bubble.c5{background:var(--b4-primary);} .toc-num-bubble.c6{background:var(--b1-pink);}
+  .toc-entry-info { flex:1; }
+  .toc-entry-name { font-family:'Baloo 2',cursive; font-size:14px; font-weight:700; color:var(--text-dark); line-height:1.2; }
+  .toc-entry-era { font-family:'Caveat',cursive; font-size:14px; color:var(--text-muted); }
+  .toc-arrow { font-size:16px; color:var(--page-tan); transition:color 0.2s,transform 0.2s; }
+  .toc-entry:hover .toc-arrow { color:var(--b1-primary); transform:translateX(4px); }
+
+  .echo-box { margin-top:20px; padding:14px 16px; background:linear-gradient(135deg,var(--b1-green-soft),var(--b1-bg)); border-radius:14px; border:2px dashed var(--b1-green); }
+  .echo-box-label { font-family:'Baloo 2',cursive; font-size:13px; font-weight:800; color:var(--b1-green); margin-bottom:4px; }
+  .echo-box-text { font-size:13px; line-height:1.6; color:var(--text-story); font-weight:500; }
+
+  /* Story pages */
+  .era-pill { display:inline-block; font-family:'Baloo 2',cursive; font-size:10px; font-weight:700; padding:3px 12px; border-radius:20px; margin-bottom:14px; color:#fff; }
+  .era-pill.hand{background:var(--b1-pop);} .era-pill.mech{background:var(--b1-accent2);color:var(--text-dark);} .era-pill.elec{background:var(--b4-primary);} .era-pill.digi{background:var(--b1-primary);} .era-pill.virt{background:var(--b1-pink);}
+
+  .story-title { font-family:'Fraunces',serif; font-size:38px; font-weight:900; color:var(--text-dark); line-height:0.92; letter-spacing:-1.5px; margin-bottom:4px; }
+  .story-title-color { font-family:'Fraunces',serif; font-size:38px; font-weight:900; font-style:italic; line-height:0.92; letter-spacing:-1.5px; margin-bottom:12px; }
+  .story-title-color.blue{color:var(--b1-primary);} .story-title-color.orange{color:var(--b1-pop);} .story-title-color.yellow{color:var(--b5-dark);} .story-title-color.green{color:var(--b1-green);} .story-title-color.purple{color:var(--b4-primary);} .story-title-color.pink{color:var(--b1-pink);}
+
+  .story-year { font-family:'Caveat',cursive; font-size:20px; color:var(--text-muted); margin-bottom:18px; }
+  .story-squig { width:30px; height:4px; border-radius:2px; margin-bottom:18px; }
+  .story-text { font-size:15px; font-weight:500; line-height:1.7; color:var(--text-story); margin-bottom:14px; }
+  .story-text strong { font-weight:800; color:var(--text-dark); }
+  .story-text .big-letter { font-family:'Fraunces',serif; font-size:52px; font-weight:900; float:left; line-height:0.78; margin:4px 10px 0 0; }
+  .big-letter.blue{color:var(--b1-primary);} .big-letter.orange{color:var(--b1-pop);} .big-letter.yellow{color:var(--b5-dark);} .big-letter.green{color:var(--b1-green);} .big-letter.purple{color:var(--b4-primary);} .big-letter.pink{color:var(--b1-pink);}
+
+  .story-quote { margin:16px 0; padding:14px 16px; border-radius:14px; position:relative; }
+  .story-quote.gold-bg{background:var(--b1-accent2-soft);}
+  .story-quote-mark { font-family:'Fraunces',serif; font-size:42px; font-weight:900; opacity:0.2; position:absolute; top:2px; left:10px; line-height:1; }
+  .story-quote-text { font-family:'Fraunces',serif; font-size:14px; font-style:italic; line-height:1.6; color:var(--text-story); padding-left:22px; margin-bottom:4px; }
+  .story-quote-who { font-family:'Caveat',cursive; font-size:14px; color:var(--text-muted); padding-left:22px; }
+
+  /* === RIGHT PAGE BUILDING BLOCKS === */
+
+  .block { margin-bottom: 18px; }
+  .block-header { font-family:'Baloo 2',cursive; font-size:15px; font-weight:800; color:var(--text-dark); margin-bottom:8px; }
+  .block-header-line { width:100%; height:3px; border-radius:2px; margin-top:4px; }
+
+  /* Comparison cards — "as big as..." */
+  .compare-card { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; margin-bottom:8px; }
+  .compare-emoji { font-size:28px; flex-shrink:0; line-height:1; }
+  .compare-info {}
+  .compare-label { font-weight:700; color:var(--text-dark); font-size:13px; line-height:1.2; }
+  .compare-desc { font-size:12px; color:var(--text-muted); font-weight:500; line-height:1.4; }
+
+  /* Try it yourself */
+  .try-box { padding:14px 16px; border-radius:14px; border:2px dashed; }
+  .try-header { font-family:'Baloo 2',cursive; font-size:13px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .try-text { font-size:13px; line-height:1.6; color:var(--text-story); font-weight:500; }
+
+  /* Would you rather / question */
+  .question-box { padding:14px 16px; border-radius:14px; text-align:center; }
+  .question-big { font-family:'Fraunces',serif; font-size:20px; font-weight:800; font-style:italic; color:var(--text-dark); line-height:1.3; margin-bottom:6px; }
+  .question-hint { font-family:'Caveat',cursive; font-size:15px; color:var(--text-muted); }
+
+  /* Senses */
+  .sense-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:8px; }
+  .sense-bubble { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; color:#fff; }
+  .sense-bubble.sound{background:var(--b4-primary);} .sense-bubble.touch{background:var(--b1-primary);} .sense-bubble.sight{background:var(--b1-accent2);color:var(--text-dark);} .sense-bubble.gesture{background:var(--b1-green);}
+  .sense-label { font-weight:700; color:var(--text-dark); font-size:13px; }
+  .sense-desc { font-size:12px; color:var(--text-muted); font-weight:500; line-height:1.4; }
+
+  /* Gained / Lost */
+  .change-cards { display:flex; gap:10px; margin-bottom:18px; }
+  .change-card { flex:1; padding:12px; border-radius:12px; border:2px solid; }
+  .change-card.yay{background:var(--b1-green-soft);border-color:rgba(54,181,118,0.25);} .change-card.aww{background:var(--b1-pink-soft);border-color:rgba(255,94,160,0.25);}
+  .change-card-label { font-family:'Baloo 2',cursive; font-size:12px; font-weight:800; margin-bottom:4px; }
+  .change-card-label.yay-l{color:var(--b1-green);} .change-card-label.aww-l{color:var(--b1-pink);}
+  .change-card-text { font-size:12px; color:var(--text-story); line-height:1.5; font-weight:500; }
+
+  /* Carried Forward */
+  .carried-box { padding:14px 16px; border-radius:14px; border-left:4px solid; margin-bottom:16px; }
+  .carried-box.blue-carried{background:rgba(42,127,255,0.08);border-color:var(--b1-primary);} .carried-box.gold-carried{background:var(--b1-accent2-soft);border-color:var(--b1-accent2);} .carried-box.pink-carried{background:var(--b1-pink-soft);border-color:var(--b1-pink);} .carried-box.purple-carried{background:rgba(144,85,255,0.08);border-color:var(--b4-primary);} .carried-box.green-carried{background:var(--b1-green-soft);border-color:var(--b1-green);}
+  .carried-label { font-family:'Baloo 2',cursive; font-size:12px; font-weight:800; margin-bottom:4px; }
+  .carried-text { font-family:'Fraunces',serif; font-size:14px; font-style:italic; line-height:1.6; color:var(--text-story); }
+
+  /* Fun fact */
+  .fun-fact { padding:10px 14px; border-radius:12px; display:flex; gap:8px; align-items:flex-start; }
+  .fun-star { font-size:18px; flex-shrink:0; }
+  .fun-text { font-size:12px; line-height:1.55; color:var(--text-story); font-weight:500; }
+
+  /* Numbers */
+  .num-row { display:flex; gap:8px; margin-bottom:18px; }
+  .num-bubble { flex:1; padding:12px 8px; text-align:center; border-radius:14px; }
+  .num-bubble.c1{background:rgba(42,127,255,0.1);} .num-bubble.c2{background:var(--b1-pop-soft);} .num-bubble.c3{background:var(--b1-accent2-soft);}
+  .num-big { font-family:'Fraunces',serif; font-size:30px; font-weight:900; color:var(--text-dark); line-height:1; margin-bottom:2px; letter-spacing:-1px; }
+  .num-label { font-family:'Caveat',cursive; font-size:12px; color:var(--text-muted); }
+
+  /* ============================================ STORY PATH ============================================ */
+
+  .story-path {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    z-index: 20;
+    padding: 10px 22px 6px;
+    margin-bottom: 16px;
+    background: rgba(30,18,54,0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .path-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    padding: 0 2px;
+    transition: transform 0.2s;
+  }
+  .path-step:hover { transform: translateY(-2px); }
+
+  .path-dot-wrap {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .path-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,0.15);
+    background: transparent;
+    transition: all 0.35s cubic-bezier(0.2,0,0,1);
+    position: relative;
+  }
+
+  .path-step.visited .path-dot {
+    border-color: transparent;
+    background: var(--dot-color, rgba(255,255,255,0.3));
+    width: 11px; height: 11px;
+  }
+
+  .path-step.current .path-dot {
+    width: 18px; height: 18px;
+    border: none;
+    background: var(--dot-color, var(--b1-primary));
+    box-shadow: 0 0 14px var(--dot-glow, rgba(42,127,255,0.5));
+  }
+
+  .path-step.current .path-dot::after {
+    content: '';
+    position: absolute; inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--dot-color, var(--b1-primary));
+    opacity: 0.3;
+    animation: pathPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pathPulse {
+    0%,100% { transform:scale(1); opacity:0.3; }
+    50% { transform:scale(1.25); opacity:0.08; }
+  }
+
+  .path-label {
+    font-family: 'Caveat', cursive;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    white-space: nowrap;
+    margin-top: 3px;
+    transition: color 0.25s, font-weight 0.25s;
+    max-width: 64px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .path-step.current .path-label { color: rgba(255,255,255,0.75); font-weight: 600; }
+  .path-step.visited .path-label { color: rgba(255,255,255,0.35); }
+  .path-step:hover .path-label { color: rgba(255,255,255,0.55); }
+
+  .path-connector {
+    width: 20px; height: 2px;
+    align-self: center;
+    margin-top: 0;
+    position: relative;
+    display: flex; align-items: center;
+    /* vertically center with the dot row */
+    margin-top: 13px;
+    transform: translateY(-13px);
+  }
+
+  .path-connector-bg {
+    width: 100%; height: 2px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .path-connector-fill {
+    position: absolute; left: 0; top: 0;
+    height: 100%; width: 0%;
+    border-radius: 1px;
+    transition: width 0.4s ease 0.05s;
+  }
+
+  .path-connector.filled .path-connector-fill { width: 100%; }
+
+  @keyframes pageFlip { from{opacity:0;transform:rotateY(-6deg);} to{opacity:1;transform:rotateY(0);} }
+  .page-turning .page-right { animation:pageFlip 0.35s ease both; }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+  /* ============================================ LOCKED BOOK INTERIOR ============================================ */
+
+  .locked-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    position: relative;
+    padding: 24px;
+  }
+  .locked-cover-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.2;
+    animation: lockedFloat 5s ease-in-out infinite;
+  }
+  @keyframes lockedFloat { 0%,100%{transform:translateY(0) rotate(0deg);} 25%{transform:translateY(-6px) rotate(-2deg);} 75%{transform:translateY(4px) rotate(1deg);} }
+
+  .locked-cover-num {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    padding: 3px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .locked-cover-title {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -1.5px;
+    margin-bottom: 6px;
+  }
+  .locked-cover-subtitle {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.92;
+    letter-spacing: -1.5px;
+    margin-bottom: 18px;
+  }
+  .locked-cover-squiggle {
+    width: 50px;
+    height: 5px;
+    border-radius: 3px;
+    margin: 0 auto 20px;
+    opacity: 0.3;
+  }
+  .locked-cover-message {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .locked-cover-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--page-tan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .locked-cover-tape {
+    position: absolute;
+    width: 120px;
+    height: 28px;
+    border-radius: 2px;
+    opacity: 0.15;
+    transform: rotate(-6deg);
+    top: 30px;
+    right: 20px;
+  }
+  .locked-cover-tape-2 {
+    position: absolute;
+    width: 90px;
+    height: 24px;
+    border-radius: 2px;
+    opacity: 0.1;
+    transform: rotate(4deg);
+    bottom: 40px;
+    left: 16px;
+  }
+
+  .locked-right-page { padding-top: 20px; }
+
+  .locked-peek-header {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 900;
+    font-style: italic;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .locked-peek-intro {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .locked-echo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .locked-echo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.025);
+    border: 1.5px dashed var(--page-tan);
+    position: relative;
+    overflow: hidden;
+  }
+  .locked-echo-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      rgba(0,0,0,0.012) 8px,
+      rgba(0,0,0,0.012) 16px
+    );
+    pointer-events: none;
+  }
+  .locked-echo-emoji {
+    font-size: 26px;
+    flex-shrink: 0;
+    opacity: 0.3;
+    filter: grayscale(0.6);
+  }
+  .locked-echo-info { flex: 1; }
+  .locked-echo-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--page-tan);
+    line-height: 1.2;
+  }
+  .locked-echo-tease {
+    font-size: 12px;
+    color: var(--page-tan);
+    font-weight: 500;
+    line-height: 1.4;
+    font-style: italic;
+  }
+  .locked-echo-lock {
+    font-size: 14px;
+    opacity: 0.25;
+    flex-shrink: 0;
+  }
+
+  .locked-bottom-note {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.025), rgba(0,0,0,0.015));
+    border: 2px dashed var(--page-tan);
+    text-align: center;
+  }
+  .locked-bottom-note-text {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--page-tan);
+  }
+
+  /* ============================================ SHELF BUTTONS ============================================ */
+
+  .shelf-buttons {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    display: flex;
+    gap: 10px;
+    z-index: 30;
+  }
+  .shelf-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: var(--shelf-text-soft);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s cubic-bezier(0.2,0,0,1);
+    position: relative;
+    backdrop-filter: blur(8px);
+  }
+  .shelf-btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    color: var(--shelf-text);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  }
+  .shelf-btn .notif-dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--b1-pop);
+    box-shadow: 0 0 8px rgba(255,107,61,0.6);
+    animation: notifPulse 2s ease-in-out infinite;
+  }
+  @keyframes notifPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.3);} }
+
+  /* ============================================ OVERLAY BASE ============================================ */
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .overlay.active { display: flex; animation: fadeIn 0.3s ease both; }
+
+  .overlay-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(14,8,28,0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .overlay-panel {
+    position: relative;
+    width: 620px; max-width: 95vw;
+    max-height: 82vh;
+    background: var(--page-cream);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
+    animation: panelSlideUp 0.4s cubic-bezier(0.2,0,0,1) both;
+  }
+  @keyframes panelSlideUp { from { opacity:0; transform:translateY(30px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+  .overlay-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.06);
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    z-index: 5;
+  }
+  .overlay-close:hover { background: rgba(0,0,0,0.12); color: var(--text-dark); transform: rotate(90deg); }
+
+  .overlay-scroll {
+    overflow-y: auto;
+    max-height: 82vh;
+    padding: 36px 32px;
+  }
+  .overlay-scroll::-webkit-scrollbar { width: 5px; }
+  .overlay-scroll::-webkit-scrollbar-thumb { background: var(--page-tan); border-radius: 3px; }
+
+  /* ============================================ ABOUT PAGE ============================================ */
+
+  .about-header-art {
+    height: 100px;
+    background: linear-gradient(135deg, var(--shelf-bg), #2a1850);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-header-art::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,200,64,0.12) 0%, transparent 60%), radial-gradient(ellipse at 70% 50%, rgba(255,94,160,0.08) 0%, transparent 60%);
+  }
+  .about-ghost { font-size: 36px; animation: aboutFloat 4s ease-in-out infinite; position: relative; }
+  .about-ghost:nth-child(2) { animation-delay: 0.5s; font-size: 44px; }
+  .about-ghost:nth-child(3) { animation-delay: 1s; }
+  @keyframes aboutFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+  .about-title { font-family:'Fraunces',serif; font-size:30px; font-weight:900; color:var(--text-dark); margin-bottom:4px; }
+  .about-title em { font-style:italic; background:linear-gradient(135deg,var(--b1-primary),var(--b1-pop),var(--b1-pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .about-tagline { font-family:'Caveat',cursive; font-size:22px; color:var(--text-muted); margin-bottom:24px; }
+
+  .about-section { margin-bottom: 22px; }
+  .about-section-title {
+    font-family:'Baloo 2',cursive;
+    font-size:14px; font-weight:800;
+    color:var(--b1-primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .about-text { font-size:15px; line-height:1.7; color:var(--text-story); font-weight:500; }
+  .about-text strong { font-weight:800; color:var(--text-dark); }
+
+  .about-book-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .about-book-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,0.03);
+  }
+  .about-book-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .about-book-name { font-weight: 700; color: var(--text-dark); font-size: 14px; }
+  .about-book-status { font-family:'Caveat',cursive; font-size:14px; color:var(--text-muted); margin-left:auto; }
+
+  .about-credit {
+    margin-top: 24px;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(42,127,255,0.06), rgba(255,94,160,0.06));
+    border-radius: 14px;
+    text-align: center;
+  }
+  .about-credit-text { font-family:'Caveat',cursive; font-size:18px; color:var(--text-muted); }
+
+  /* ============================================ ECHO COLLECTOR ============================================ */
+
+  .collector-header {
+    padding: 24px 32px 20px;
+    background: linear-gradient(135deg, #1e1236, #2a1850);
+    position: relative;
+    overflow: hidden;
+  }
+  .collector-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 80%, rgba(255,200,64,0.1) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(144,85,255,0.08) 0%, transparent 50%);
+  }
+  .collector-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .collector-icon { font-size: 32px; }
+  .collector-title { font-family:'Fraunces',serif; font-size:26px; font-weight:900; color:#fff; }
+  .collector-subtitle { font-family:'Caveat',cursive; font-size:18px; color:rgba(255,255,255,0.5); position:relative; }
+
+  .collector-progress-wrap {
+    margin-top: 16px;
+    position: relative;
+  }
+  .collector-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .collector-progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--b1-accent2), var(--b1-pop), var(--b1-pink));
+    transition: width 0.6s cubic-bezier(0.2,0,0,1);
+    position: relative;
+  }
+  .collector-progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }
+
+  .collector-count {
+    font-family:'Baloo 2',cursive;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    margin-top: 6px;
+    text-align: right;
+    position: relative;
+  }
+  .collector-count span { color: var(--b1-accent2); }
+
+  .collector-list {
+    padding: 20px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .echo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    transition: all 0.35s cubic-bezier(0.2,0,0,1);
+    position: relative;
+  }
+
+  .echo-item.locked {
+    background: rgba(0,0,0,0.025);
+    border-color: transparent;
+  }
+
+  .echo-item.unlocked {
+    border-color: rgba(0,0,0,0.06);
+    cursor: pointer;
+    animation: echoUnlock 0.5s cubic-bezier(0.2,0,0,1) both;
+  }
+  .echo-item.unlocked:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  @keyframes echoUnlock { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+
+  .echo-item-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .echo-item.locked .echo-item-icon {
+    background: rgba(0,0,0,0.04);
+    filter: grayscale(1);
+    opacity: 0.3;
+  }
+  .echo-item.unlocked .echo-item-icon {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .echo-item-content { flex: 1; min-width: 0; }
+  .echo-item-era {
+    font-family: 'Baloo 2', cursive;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .echo-item.locked .echo-item-era { color: var(--page-tan); }
+
+  .echo-item-name {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 3px;
+  }
+  .echo-item.locked .echo-item-name { color: var(--page-tan); }
+
+  .echo-item-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .echo-item.locked .echo-item-desc { color: var(--page-tan); font-style: italic; }
+
+  .echo-item-badge {
+    font-family: 'Caveat', cursive;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .echo-item.unlocked .echo-item-badge {
+    background: var(--b1-green-soft);
+    color: var(--b1-green);
+    font-weight: 600;
+  }
+  .echo-item.locked .echo-item-badge {
+    background: rgba(0,0,0,0.04);
+    color: var(--page-tan);
+  }
+
+  .collector-footer {
+    padding: 16px 28px 24px;
+    text-align: center;
+  }
+  .collector-footer-text {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+  .collector-footer-text.complete {
+    color: var(--b1-green);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  @media (max-width:960px) {
+    .open-book{flex-direction:column;height:auto;max-height:88vh;} .page-left,.page-right{border-radius:12px;} .page-left{border-right:none;border-bottom:1px solid var(--page-tan);} .book-spine-center{display:none;} .cover-big,.cover-big-color{font-size:38px;} .story-title,.story-title-color{font-size:30px;} .shelf-row{flex-wrap:wrap;} .book-spine{width:100px;height:150px;} .book-spine.coming-soon{width:56px;height:100px;padding:8px 4px;} .book-spine.coming-soon .spine-number{font-size:14px;} .book-spine.coming-soon .spine-title{font-size:8px;} .book-spine.coming-soon .spine-locked-tag{font-size:7px;}
+    .overlay-panel{width:95vw;max-height:90vh;} .overlay-scroll{padding:24px 20px;} .about-title{font-size:24px;} .collector-title{font-size:22px;} .collector-list{padding:16px 18px 20px;} .echo-item{padding:10px 12px;gap:10px;} .echo-item-icon{width:40px;height:40px;font-size:20px;} .shelf-buttons{top:14px;right:16px;} .shelf-btn{width:38px;height:38px;font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- BOOKSHELF -->
+  <div class="bookshelf-view" id="bookshelfView">
+    <div class="shelf-buttons">
+      <button class="shelf-btn" onclick="openCollector()" title="Echo Collector" aria-label="Echo Collector">
+        👻
+        <div class="notif-dot" id="collectorNotif" style="display:none;"></div>
+      </button>
+      <button class="shelf-btn" onclick="openAbout()" title="About" aria-label="About">ℹ</button>
+    </div>
+    <div class="shelf-title">Skeuomorphic <em>Echoes</em></div>
+    <div class="shelf-subtitle">stories about things that forgot to disappear</div>
+    <div class="shelf-row">
+      <div class="book-spine book-1" onclick="openBook()"><div class="spine-number">01</div><div class="spine-title">The Onscreen Keyboard</div><div class="spine-accent">from quill to glass</div></div>
+      <div class="book-spine book-2 coming-soon" onclick="openLockedBook(2)"><div class="spine-number">02</div><div class="spine-title">Shutter Click</div><div class="spine-accent">sound</div><div class="spine-locked-tag">not yet written</div></div>
+      <div class="book-spine book-3 coming-soon" onclick="openLockedBook(3)"><div class="spine-number">03</div><div class="spine-title">The Envelope</div><div class="spine-accent">icon</div><div class="spine-locked-tag">pages stuck shut</div></div>
+      <div class="book-spine book-4 coming-soon" onclick="openLockedBook(4)"><div class="spine-number">04</div><div class="spine-title">"Hanging Up"</div><div class="spine-accent">the phone</div><div class="spine-locked-tag">lost in the library</div></div>
+      <div class="book-spine book-5 coming-soon" onclick="openLockedBook(5)"><div class="spine-number">05</div><div class="spine-title">Shopping Cart</div><div class="spine-accent">icon</div><div class="spine-locked-tag">checked out</div></div>
+      <div class="shelf-plank"></div>
+    </div>
+    <div class="shelf-hint">pull a book from the shelf to start reading!</div>
+  </div>
+
+  <!-- BOOK VIEW -->
+  <div class="book-view" id="bookView">
+    <button class="back-to-shelf" onclick="backToShelf()"><span>&larr;</span> back to the shelf</button>
+    <div class="book-wrapper">
+      <div class="story-path" id="storyPath">
+        <div class="path-step" onclick="goToSpread(0)" data-spread="0" style="--dot-color:#fff;--dot-glow:rgba(255,255,255,0.3);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Cover</div>
+        </div>
+        <div class="path-connector" data-after="0"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b1-primary);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(1)" data-spread="1" style="--dot-color:var(--b1-pop);--dot-glow:rgba(255,107,61,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Quill</div>
+        </div>
+        <div class="path-connector" data-after="1"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b1-primary);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(2)" data-spread="2" style="--dot-color:var(--b1-primary);--dot-glow:rgba(42,127,255,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Nib Pen</div>
+        </div>
+        <div class="path-connector" data-after="2"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b1-accent2);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(3)" data-spread="3" style="--dot-color:var(--b1-accent2);--dot-glow:rgba(255,200,64,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Typewriter</div>
+        </div>
+        <div class="path-connector" data-after="3"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b4-primary);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(4)" data-spread="4" style="--dot-color:var(--b4-primary);--dot-glow:rgba(144,85,255,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Electric</div>
+        </div>
+        <div class="path-connector" data-after="4"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b1-primary);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(5)" data-spread="5" style="--dot-color:var(--b1-primary);--dot-glow:rgba(42,127,255,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Computer</div>
+        </div>
+        <div class="path-connector" data-after="5"><div class="path-connector-bg"><div class="path-connector-fill" style="background:var(--b1-pink);"></div></div></div>
+        <div class="path-step" onclick="goToSpread(6)" data-spread="6" style="--dot-color:var(--b1-pink);--dot-glow:rgba(255,94,160,0.5);">
+          <div class="path-dot-wrap"><div class="path-dot"></div></div>
+          <div class="path-label">Onscreen</div>
+        </div>
+      </div>
+      <div class="open-book" id="openBook">
+        <div class="page-left" id="pageLeft"></div>
+        <div class="book-spine-center"></div>
+        <div class="page-right" id="pageRight"></div>
+      </div>
+    </div>
+
+    <div class="page-nav">
+      <button class="page-btn" id="prevBtn" onclick="prevPage()">&larr; back</button>
+      <button class="page-btn" id="nextBtn" onclick="nextPage()">turn the page &rarr;</button>
+    </div>
+  </div>
+
+  <!-- LOCKED BOOK VIEW -->
+  <div class="book-view" id="lockedBookView">
+    <button class="back-to-shelf" onclick="closeLockedBook()"><span>&larr;</span> back to the shelf</button>
+    <div class="open-book" id="lockedOpenBook">
+      <div class="page-left" id="lockedPageLeft"></div>
+      <div class="book-spine-center"></div>
+      <div class="page-right" id="lockedPageRight"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT OVERLAY -->
+  <div class="overlay" id="aboutOverlay">
+    <div class="overlay-backdrop" onclick="closeAbout()"></div>
+    <div class="overlay-panel">
+      <button class="overlay-close" onclick="closeAbout()">✕</button>
+      <div class="about-header-art">
+        <div class="about-ghost">👻</div>
+        <div class="about-ghost">🔮</div>
+        <div class="about-ghost">👻</div>
+      </div>
+      <div class="overlay-scroll" style="padding-top:24px;">
+        <div class="about-title">Skeuomorphic <em>Echoes</em></div>
+        <div class="about-tagline">stories about things that forgot to disappear</div>
+
+        <div class="about-section">
+          <div class="about-section-title">📖 What is this?</div>
+          <div class="about-text">This is a digital storybook for curious kids (and grown-ups!) about <strong>skeuomorphs</strong> — design features that stick around long after the original reason for them is gone. Like ghosts of old inventions, haunting our modern devices!</div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-title">🤔 Wait, what's a skeuomorph?</div>
+          <div class="about-text">Say it like: <strong>SKEW-oh-morf</strong>. It's when something new copies a feature from something old — even though it doesn't need to. Like how your phone makes a "click" sound when you type, even though there's nothing to click! The sound is an echo from typewriters that are long gone.</div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-title">📚 The Library</div>
+          <div class="about-book-list">
+            <div class="about-book-item">
+              <div class="about-book-dot" style="background:var(--b1-primary);"></div>
+              <div class="about-book-name">01 — The Onscreen Keyboard</div>
+              <div class="about-book-status">📖 read me!</div>
+            </div>
+            <div class="about-book-item">
+              <div class="about-book-dot" style="background:var(--b2-primary);"></div>
+              <div class="about-book-name">02 — Shutter Click</div>
+              <div class="about-book-status">🔒 coming soon</div>
+            </div>
+            <div class="about-book-item">
+              <div class="about-book-dot" style="background:var(--b3-primary);"></div>
+              <div class="about-book-name">03 — The Envelope Icon</div>
+              <div class="about-book-status">🔒 coming soon</div>
+            </div>
+            <div class="about-book-item">
+              <div class="about-book-dot" style="background:var(--b4-primary);"></div>
+              <div class="about-book-name">04 — "Hanging Up" the Phone</div>
+              <div class="about-book-status">🔒 coming soon</div>
+            </div>
+            <div class="about-book-item">
+              <div class="about-book-dot" style="background:var(--b5-primary);"></div>
+              <div class="about-book-name">05 — Shopping Cart Icon</div>
+              <div class="about-book-status">🔒 coming soon</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-title">👻 Echo Collector</div>
+          <div class="about-text">As you read each page, you'll discover hidden echoes — the ghostly leftovers from old inventions. Check the <strong>Echo Collector</strong> (the ghost button up top!) to see which ones you've found. Can you catch them all?</div>
+        </div>
+
+        <div class="about-credit">
+          <div class="about-credit-text">made with curiosity & a little bit of magic ✨</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECHO COLLECTOR OVERLAY -->
+  <div class="overlay" id="collectorOverlay">
+    <div class="overlay-backdrop" onclick="closeCollector()"></div>
+    <div class="overlay-panel">
+      <button class="overlay-close" onclick="closeCollector()" style="color:rgba(255,255,255,0.5);">✕</button>
+      <div class="collector-header">
+        <div class="collector-title-row">
+          <div class="collector-icon">👻</div>
+          <div>
+            <div class="collector-title">Echo Collector</div>
+            <div class="collector-subtitle">catch the ghosts hiding in each chapter!</div>
+          </div>
+        </div>
+        <div class="collector-progress-wrap">
+          <div class="collector-progress-bar">
+            <div class="collector-progress-fill" id="collectorProgressFill" style="width:0%"></div>
+          </div>
+          <div class="collector-count"><span id="collectorCountNum">0</span> / 7 echoes found</div>
+        </div>
+      </div>
+      <div class="overlay-scroll" style="padding:0;">
+        <div class="collector-list" id="collectorList">
+          <!-- Populated by JS -->
+        </div>
+        <div class="collector-footer">
+          <div class="collector-footer-text" id="collectorFooterText">keep reading to discover more echoes!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSpread = 0;
+
+    // ============ ECHO COLLECTOR STATE ============
+    const echoData = [
+      { spread: 0, icon: '📖', bg: 'rgba(42,127,255,0.1)',  eraColor: 'var(--b1-primary)', era: 'Cover', name: 'The Book Opens!', desc: 'You started reading — the first step in discovering how ghosts of old inventions haunt your phone.', locked: 'Open the book to catch this echo' },
+      { spread: 1, icon: '🪶', bg: 'var(--b1-pop-soft)',    eraColor: 'var(--b1-pop)',     era: 'Hand-Powered', name: 'The Scratchy Quill', desc: 'A goose feather and some ink — the great-great-grandparent of every keyboard click you hear today.', locked: 'Read the Quill chapter to find this ghost' },
+      { spread: 2, icon: '✒️', bg: 'rgba(42,127,255,0.08)', eraColor: 'var(--b1-primary)', era: 'Hand-Powered', name: 'The Steel Survivor', desc: 'The steel nib replaced feathers but kept the scratching and the ink. The echo gets a little louder.', locked: 'Read the Nib Pen chapter to catch this one' },
+      { spread: 3, icon: '⌨️', bg: 'var(--b1-accent2-soft)', eraColor: 'var(--b5-dark)',   era: 'Mechanical',   name: 'QWERTY is Born!', desc: 'The biggest echo of all! A letter arrangement made to stop metal arms from crashing — still on your phone 150 years later.', locked: 'Read the Typewriter chapter to discover this' },
+      { spread: 4, icon: '⚡', bg: 'rgba(144,85,255,0.08)', eraColor: 'var(--b4-primary)', era: 'Electric',     name: 'The Stubborn Layout', desc: 'The crashing arms were gone, but QWERTY stayed anyway. Too many fingers already knew it by heart!', locked: 'Read the Electric chapter to find this ghost' },
+      { spread: 5, icon: '🖥️', bg: 'rgba(42,127,255,0.08)', eraColor: 'var(--b1-primary)', era: 'Digital',      name: 'The Clicky Comeback', desc: 'No ink, no paper, no stamping — but people bought EXTRA-LOUD keyboards because they missed the old sound!', locked: 'Read the Computer chapter to catch this echo' },
+      { spread: 6, icon: '📱', bg: 'var(--b1-pink-soft)',    eraColor: 'var(--b1-pink)',    era: 'Virtual',      name: 'Ghost in the Glass', desc: 'A click from a machine that\'s gone. A buzz pretending to be a button. QWERTY on glass. The full haunting!', locked: 'Read the Onscreen chapter for the final ghost' }
+    ];
+
+    let visitedSpreads = new Set();
+    let prevVisitedCount = 0;
+
+    function markSpreadVisited(idx) {
+      if (!visitedSpreads.has(idx)) {
+        visitedSpreads.add(idx);
+        updateCollectorNotif();
+      }
+    }
+
+    function updateCollectorNotif() {
+      const dot = document.getElementById('collectorNotif');
+      if (visitedSpreads.size > prevVisitedCount) {
+        dot.style.display = 'block';
+      }
+    }
+
+    // ============ ABOUT OVERLAY ============
+    function openAbout() {
+      document.getElementById('aboutOverlay').classList.add('active');
+    }
+    function closeAbout() {
+      document.getElementById('aboutOverlay').classList.remove('active');
+    }
+
+    // ============ COLLECTOR OVERLAY ============
+    function openCollector() {
+      prevVisitedCount = visitedSpreads.size;
+      document.getElementById('collectorNotif').style.display = 'none';
+      renderCollector();
+      document.getElementById('collectorOverlay').classList.add('active');
+    }
+    function closeCollector() {
+      document.getElementById('collectorOverlay').classList.remove('active');
+    }
+
+    function renderCollector() {
+      const list = document.getElementById('collectorList');
+      const count = visitedSpreads.size;
+      const total = echoData.length;
+      const pct = Math.round((count / total) * 100);
+
+      document.getElementById('collectorProgressFill').style.width = pct + '%';
+      document.getElementById('collectorCountNum').textContent = count;
+
+      const footer = document.getElementById('collectorFooterText');
+      if (count === total) {
+        footer.textContent = '🎉 You caught every echo! You\'re a true Ghost Hunter!';
+        footer.className = 'collector-footer-text complete';
+      } else {
+        footer.textContent = 'keep reading to discover more echoes!';
+        footer.className = 'collector-footer-text';
+      }
+
+      list.innerHTML = echoData.map((echo, i) => {
+        const unlocked = visitedSpreads.has(echo.spread);
+        return `
+          <div class="echo-item ${unlocked ? 'unlocked' : 'locked'}" ${unlocked ? `style="background:${echo.bg};" onclick="closeCollector();setTimeout(()=>{openBook();goToSpread(${echo.spread});},300);"` : ''} ${unlocked ? 'role="button" tabindex="0"' : ''}>
+            <div class="echo-item-icon" ${unlocked ? `style="background:${echo.bg};"` : ''}>${unlocked ? echo.icon : '🔒'}</div>
+            <div class="echo-item-content">
+              <div class="echo-item-era" ${unlocked ? `style="color:${echo.eraColor};"` : ''}>${unlocked ? echo.era : '???'}</div>
+              <div class="echo-item-name">${unlocked ? echo.name : 'Undiscovered Echo'}</div>
+              <div class="echo-item-desc">${unlocked ? echo.desc : echo.locked}</div>
+            </div>
+            <div class="echo-item-badge">${unlocked ? '✓ caught!' : '? ? ?'}</div>
+          </div>`;
+      }).join('');
+    }
+
+    document.addEventListener('keydown',(e)=>{
+      if (e.key === 'Escape') {
+        if (document.getElementById('aboutOverlay').classList.contains('active')) { closeAbout(); return; }
+        if (document.getElementById('collectorOverlay').classList.contains('active')) { closeCollector(); return; }
+        if (document.getElementById('lockedBookView').classList.contains('active')) { closeLockedBook(); return; }
+        backToShelf(); return;
+      }
+      if(e.key==='ArrowRight')nextPage(); if(e.key==='ArrowLeft')prevPage();
+    });
+
+    // ============ LOCKED BOOK DATA ============
+    const lockedBooks = {
+      2: {
+        num: '02',
+        title1: 'Shutter',
+        title2: 'Click',
+        color: 'var(--b2-primary)',
+        colorSoft: 'rgba(255,77,106,0.12)',
+        icon: '📸',
+        message: 'not yet written',
+        tagline: 'why your phone says "click" when nothing clicks',
+        echoes: [
+          { emoji: '📷', name: 'The Mechanical Shutter', tease: 'Film cameras had a tiny metal curtain that flipped open and shut — CLICK!' },
+          { emoji: '🔊', name: 'The Fake Click Sound', tease: 'Your phone speaker plays a recorded shutter noise even though nothing moves inside.' },
+          { emoji: '⬛', name: 'The Blink Animation', tease: 'Your screen goes black for a split second — pretending to be a shutter that doesn\'t exist.' },
+          { emoji: '🎞️', name: 'The Film Roll Icon', tease: 'That little filmstrip symbol in your photo gallery? Film hasn\'t been rolled in years.' },
+          { emoji: '🖼️', name: 'The "Album" Metaphor', tease: 'We still say "photo album" — echoing sticky pages and plastic sleeves from the living room shelf.' }
+        ]
+      },
+      3: {
+        num: '03',
+        title1: 'The',
+        title2: 'Envelope',
+        color: 'var(--b3-primary)',
+        colorSoft: 'rgba(0,196,114,0.1)',
+        icon: '✉️',
+        message: 'pages stuck shut',
+        tagline: 'why email looks like a letter you can\'t fold',
+        echoes: [
+          { emoji: '✉️', name: 'The Envelope Icon', tease: 'Email\'s little icon is a paper envelope — but there\'s no paper and nothing to seal!' },
+          { emoji: '📋', name: '"CC" and "BCC"', tease: 'Carbon Copy paper hasn\'t existed in offices for decades, but CC lives on in every email.' },
+          { emoji: '📎', name: 'The Paperclip Attachment', tease: 'We "attach" files with a paperclip icon — a ghost of clipping real papers together.' },
+          { emoji: '📥', name: 'Inbox & Outbox', tease: 'Physical trays that sat on a desk — now just words on a screen with no tray in sight.' },
+          { emoji: '📬', name: 'The "Send" Whoosh', tease: 'That swooshing sound when you send — pretending your message is flying away like a paper airplane.' }
+        ]
+      },
+      4: {
+        num: '04',
+        title1: '"Hanging',
+        title2: 'Up"',
+        color: 'var(--b4-primary)',
+        colorSoft: 'rgba(144,85,255,0.08)',
+        icon: '📞',
+        message: 'lost in the library',
+        tagline: 'why we "hang up" a phone that can\'t be hung',
+        echoes: [
+          { emoji: '📞', name: 'The Handset Shape', tease: 'The phone icon is shaped like a handset that used to sit in a cradle — phones don\'t have cradles now!' },
+          { emoji: '🔴', name: '"Hanging Up" the Call', tease: 'We say "hang up" because old phones literally hung on the wall. You hung the handset back on its hook!' },
+          { emoji: '🔄', name: '"Dialing" a Number', tease: 'Rotary phones had a spinning dial. Your phone has no dial — but we still say "dial."' },
+          { emoji: '🔔', name: 'The "Ringtone"', tease: 'Old phones had a real metal bell inside. Now speakers just play a recording of that bell.' },
+          { emoji: '📖', name: 'The "Phone Book"', tease: 'Your contacts list is a ghost of a massive printed book that arrived on your doorstep every year.' }
+        ]
+      },
+      5: {
+        num: '05',
+        title1: 'Shopping',
+        title2: 'Cart',
+        color: 'var(--b5-primary)',
+        colorSoft: 'rgba(255,140,26,0.1)',
+        icon: '🛒',
+        message: 'checked out',
+        tagline: 'why online stores have wheels that never roll',
+        echoes: [
+          { emoji: '🛒', name: 'The Cart Icon', tease: 'A metal cart with wheels — on a screen where nothing rolls and nothing has weight.' },
+          { emoji: '💳', name: '"Checkout" Counter', tease: 'Checkout was a real counter with a real person. Now it\'s just a button.' },
+          { emoji: '🛍️', name: 'The "Shopping Bag"', tease: 'Some sites use a bag icon instead — another physical object pretending to hold digital things.' },
+          { emoji: '🏷️', name: '"Price Tags"', tease: 'Little paper tags tied with string — now just numbers on a screen, but we still call them tags.' },
+          { emoji: '🧾', name: 'The "Receipt"', tease: 'That long paper scroll from the cash register lives on as an email you\'ll never print.' }
+        ]
+      }
+    };
+
+    function openLockedBook(num) {
+      const book = lockedBooks[num];
+      if (!book) return;
+
+      const leftPage = document.getElementById('lockedPageLeft');
+      const rightPage = document.getElementById('lockedPageRight');
+
+      leftPage.innerHTML = `
+        <div class="locked-cover">
+          <div class="locked-cover-tape" style="background:${book.color};"></div>
+          <div class="locked-cover-tape-2" style="background:${book.color};"></div>
+          <div class="locked-cover-icon">${book.icon}</div>
+          <div class="locked-cover-num" style="background:${book.color};">Chapter ${book.num}</div>
+          <div class="locked-cover-title" style="color:var(--text-dark);">${book.title1}</div>
+          <div class="locked-cover-subtitle" style="color:${book.color};">${book.title2}</div>
+          <div class="locked-cover-squiggle" style="background:${book.color};"></div>
+          <div class="locked-cover-message">${book.message}</div>
+          <div class="locked-cover-tag">${book.tagline}</div>
+        </div>`;
+
+      rightPage.innerHTML = `
+        <div class="locked-right-page">
+          <div class="locked-peek-header">A Peek at the Echoes Inside&hellip;</div>
+          <div class="locked-peek-intro">This chapter isn't written yet, but here are the ghosts waiting to be discovered:</div>
+          <div class="locked-echo-list">
+            ${book.echoes.map(e => `
+              <div class="locked-echo-item">
+                <div class="locked-echo-emoji">${e.emoji}</div>
+                <div class="locked-echo-info">
+                  <div class="locked-echo-name">${e.name}</div>
+                  <div class="locked-echo-tease">${e.tease}</div>
+                </div>
+                <div class="locked-echo-lock">🔒</div>
+              </div>`).join('')}
+          </div>
+          <div class="locked-bottom-note">
+            <div class="locked-bottom-note-text">these echoes are still hiding&hellip; check back soon! 👻</div>
+          </div>
+        </div>`;
+
+      document.getElementById('bookshelfView').style.display = 'none';
+      document.getElementById('lockedBookView').classList.add('active');
+      document.getElementById('lockedOpenBook').classList.add('page-turning');
+      setTimeout(() => document.getElementById('lockedOpenBook').classList.remove('page-turning'), 400);
+    }
+
+    function closeLockedBook() {
+      document.getElementById('lockedBookView').classList.remove('active');
+      document.getElementById('bookshelfView').style.display = 'flex';
+    }
+
+    const spreads = [
+
+      // ===================== SPREAD 0: COVER + TOC =====================
+      [
+        `<div class="cover-page">
+          <div class="corner-dot tl"></div><div class="corner-dot tr"></div><div class="corner-dot bl"></div><div class="corner-dot br"></div>
+          <div class="cover-badge">Chapter One &bull; Six Links</div>
+          <div class="cover-big">The Onscreen</div>
+          <div class="cover-big-color">Keyboard</div>
+          <div class="cover-squiggle"></div>
+          <div class="cover-tagline">from quill to glass</div>
+          <div class="cover-era">3000 BC &ndash; right now!</div>
+        </div>`,
+
+        `<div class="toc-page">
+          <div class="toc-header">Once upon a time&hellip;</div>
+          <p class="toc-intro">The keyboard on your phone has letters in a funny order called <strong>QWERTY</strong>. A man put them there in <strong>1873</strong> to stop a machine from getting stuck. The machine is gone &mdash; but the letters stayed!</p>
+          <div class="toc-entry" onclick="goToSpread(1)"><div class="toc-num-bubble c1">1</div><div class="toc-entry-info"><div class="toc-entry-name">Quill &amp; Parchment</div><div class="toc-entry-era">a feather for writing!</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="toc-entry" onclick="goToSpread(2)"><div class="toc-num-bubble c2">2</div><div class="toc-entry-info"><div class="toc-entry-name">Steel Nib Pen</div><div class="toc-entry-era">stronger than a feather</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="toc-entry" onclick="goToSpread(3)"><div class="toc-num-bubble c3">3</div><div class="toc-entry-info"><div class="toc-entry-name">The Typewriter</div><div class="toc-entry-era">clack clack clack!</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="toc-entry" onclick="goToSpread(4)"><div class="toc-num-bubble c4">4</div><div class="toc-entry-info"><div class="toc-entry-name">Electric Typewriter</div><div class="toc-entry-era">the machine helps you push</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="toc-entry" onclick="goToSpread(5)"><div class="toc-num-bubble c5">5</div><div class="toc-entry-info"><div class="toc-entry-name">Computer Keyboard</div><div class="toc-entry-era">no more ink!</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="toc-entry" onclick="goToSpread(6)"><div class="toc-num-bubble c6">6</div><div class="toc-entry-info"><div class="toc-entry-name">Onscreen Keyboard</div><div class="toc-entry-era">typing on glass</div></div><div class="toc-arrow">&rarr;</div></div>
+          <div class="echo-box">
+            <div class="echo-box-label">The Echo (the ghost!)</div>
+            <div class="echo-box-text">When you type on your phone, it goes <em>click</em> and buzzes your finger. But there's nothing to click! It's pretending to be an old machine that doesn't exist anymore.</div>
+          </div>
+        </div>`
+      ],
+
+      // ===================== SPREAD 1: QUILL =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill hand">Hand-Powered</div>
+          <div class="story-title">Quill &amp;</div>
+          <div class="story-title-color orange">Parchment</div>
+          <div class="story-year">a very, very long time ago</div>
+          <div class="story-squig" style="background:var(--b1-pop);"></div>
+          <p class="story-text"><span class="big-letter orange">B</span>efore keyboards, before pens, before pencils &mdash; people wrote with <strong>feathers!</strong> They took a big feather from a goose, sharpened the tip with a knife, dipped it in ink, and started writing.</p>
+          <p class="story-text">It was slow. Every single letter had to be drawn by hand. And every person's letters looked a little different &mdash; because every hand is different!</p>
+          <p class="story-text">The quill made a <strong>scratchy sound</strong> on the paper. If you listen closely, you can still hear its great-great-great-grandchild: the little <em>click</em> your phone makes when you type.</p>
+          <span class="page-number">3</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">How Big Was a Quill?<div class="block-header-line" style="background:var(--b1-pop);"></div></div>
+            <div class="compare-card" style="background:var(--b1-pop-soft);">
+              <div class="compare-emoji">&#129414;</div>
+              <div><div class="compare-label">As long as your whole arm!</div><div class="compare-desc">Quills came from the biggest wing feathers of a goose</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-accent2-soft);">
+              <div class="compare-emoji">&#128167;</div>
+              <div><div class="compare-label">The ink was made from crushed-up oak tree nuts and rusty nails</div><div class="compare-desc">It turned dark brown when it dried. It also stained your fingers!</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-green-soft);">
+              <div class="compare-emoji">&#9201;</div>
+              <div><div class="compare-label">You could write about 10 words in a whole minute</div><div class="compare-desc">That's slower than you talk!</div></div>
+            </div>
+          </div>
+
+          <div class="try-box" style="border-color:var(--b1-pop); background:var(--b1-pop-soft);">
+            <div class="try-header" style="color:var(--b1-pop);">&#9997; Try It Yourself!</div>
+            <div class="try-text">Get a feather (even a craft feather!), dip the tip in water, and try writing your name on paper. How does it feel to hold a feather and write?</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="carried-box blue-carried">
+            <div class="carried-label" style="color:var(--b1-primary);">What Got Passed Along &rarr;</div>
+            <div class="carried-text">Writing one letter at a time. Holding a tool in your hand. And that little scratchy sound.</div>
+          </div>
+          <span class="page-number">4</span>
+        </div>`
+      ],
+
+      // ===================== SPREAD 2: NIB PEN =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill hand">Hand-Powered</div>
+          <div class="story-title">The Steel</div>
+          <div class="story-title-color blue">Nib Pen</div>
+          <div class="story-year">the 1820s</div>
+          <div class="story-squig" style="background:var(--b1-primary);"></div>
+          <p class="story-text"><span class="big-letter blue">F</span>eathers were beautiful but they broke easily. So people made the tip out of <strong>metal</strong> instead! Steel nibs could be made in a factory, so everyone could have one. Not just kings and monks.</p>
+          <p class="story-text">Writing got a little bit faster. But it was still the same idea: <strong>one hand, one tool, one letter at a time.</strong></p>
+          <span class="page-number">5</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">Feather vs. Steel<div class="block-header-line" style="background:var(--b1-primary);"></div></div>
+            <div class="compare-card" style="background:rgba(42,127,255,0.08);">
+              <div class="compare-emoji">&#129431;</div>
+              <div><div class="compare-label">A quill lasted about one week before it got too dull</div><div class="compare-desc">You had to keep sharpening it with a little knife!</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-pop-soft);">
+              <div class="compare-emoji">&#128170;</div>
+              <div><div class="compare-label">A steel nib lasted for months</div><div class="compare-desc">And they cost just a few pennies each &mdash; almost free!</div></div>
+            </div>
+          </div>
+
+          <div class="question-box" style="background:var(--b1-accent2-soft);">
+            <div class="question-big">Would you rather write with a goose feather or a metal pen?</div>
+            <div class="question-hint">There's no wrong answer!</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="change-cards">
+            <div class="change-card yay"><div class="change-card-label yay-l">Yay! &#127881;</div><div class="change-card-text">Stronger, cheaper, now everyone can write!</div></div>
+            <div class="change-card aww"><div class="change-card-label aww-l">Aww&hellip;</div><div class="change-card-text">No more beautiful goose feather to hold</div></div>
+          </div>
+
+          <div class="carried-box blue-carried">
+            <div class="carried-label" style="color:var(--b1-primary);">What Got Passed Along &rarr;</div>
+            <div class="carried-text">The scratchy sound. The ink. The grip. Everything got a little better &mdash; but stayed the same.</div>
+          </div>
+          <span class="page-number">6</span>
+        </div>`
+      ],
+
+      // ===================== SPREAD 3: TYPEWRITER =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill mech">Mechanical</div>
+          <div class="story-title">The</div>
+          <div class="story-title-color yellow">Typewriter!</div>
+          <div class="story-year">1873 &mdash; CLACK!</div>
+          <div class="story-squig" style="background:var(--b1-accent2);"></div>
+          <p class="story-text"><span class="big-letter yellow">C</span>LACK! CLACK! CLACK! Someone built a <strong>machine</strong> that could print letters way faster than any hand!</p>
+          <p class="story-text">You pushed a button, and a little metal arm flew up and <strong>STAMPED</strong> a letter onto paper. But when you typed too fast, the arms would <strong>crash into each other</strong> and get stuck!</p>
+          <p class="story-text">So the inventor moved the letters around to keep the arms apart. He called his arrangement <strong>QWERTY</strong> (look at the top row of any keyboard &mdash; see it?).</p>
+          <p class="story-text">That arrangement worked so well that <strong>nobody ever changed it back.</strong></p>
+          <span class="page-number">7</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">How Big Was a Typewriter?<div class="block-header-line" style="background:var(--b1-accent2);"></div></div>
+            <div class="compare-card" style="background:var(--b1-accent2-soft);">
+              <div class="compare-emoji">&#128021;</div>
+              <div><div class="compare-label">As heavy as a medium-sized dog!</div><div class="compare-desc">Most weighed about 20 pounds. You couldn't carry it around.</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-pop-soft);">
+              <div class="compare-emoji">&#128226;</div>
+              <div><div class="compare-label">As loud as clapping your hands really fast</div><div class="compare-desc">A room full of typists sounded like popcorn popping!</div></div>
+            </div>
+            <div class="compare-card" style="background:rgba(42,127,255,0.08);">
+              <div class="compare-emoji">&#128176;</div>
+              <div><div class="compare-label">It cost as much as a used car costs today!</div><div class="compare-desc">$125 in 1873, which is about $3,200 now. Super expensive!</div></div>
+            </div>
+          </div>
+
+          <div class="try-box" style="border-color:var(--b1-accent2); background:var(--b1-accent2-soft);">
+            <div class="try-header" style="color:var(--b5-dark);">&#9997; Try It Yourself!</div>
+            <div class="try-text">Type the word "typewriter" on any keyboard. Every letter is on the top row! Early salespeople probably planned that as a trick to impress customers.</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="carried-box gold-carried">
+            <div class="carried-label" style="color:var(--b5-dark);">&#11088; This Is Where the Echo Was Born!</div>
+            <div class="carried-text">QWERTY, the click, and typing one letter at a time. Every keyboard after this copies these things &mdash; even your phone!</div>
+          </div>
+          <span class="page-number">8</span>
+        </div>`
+      ],
+
+      // ===================== SPREAD 4: ELECTRIC =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill elec">Electric</div>
+          <div class="story-title">The Electric</div>
+          <div class="story-title-color purple">Typewriter</div>
+          <div class="story-year">1930s &ndash; 1980s</div>
+          <div class="story-squig" style="background:var(--b4-primary);"></div>
+          <p class="story-text"><span class="big-letter purple">N</span>ow the machine helped you push! A little motor inside did the hard work. Your fingers could be lighter and faster.</p>
+          <p class="story-text">The metal arms that used to crash? <strong>Gone!</strong> Replaced by a spinning ball that zoomed to find each letter.</p>
+          <p class="story-text">The crashing problem was fixed forever. But guess what? <strong>Nobody moved the letters back.</strong> QWERTY stayed exactly where it was. Because everyone's fingers already knew where to go!</p>
+          <span class="page-number">9</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">The Spinning Golf Ball<div class="block-header-line" style="background:var(--b4-primary);"></div></div>
+            <div class="compare-card" style="background:rgba(144,85,255,0.08);">
+              <div class="compare-emoji">&#9971;</div>
+              <div><div class="compare-label">It had a little ball the size of a golf ball inside</div><div class="compare-desc">The ball spun and tilted to find the right letter, then stamped it. Like a tiny robot!</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-pop-soft);">
+              <div class="compare-emoji">&#128260;</div>
+              <div><div class="compare-label">You could swap the ball to change the style of letters</div><div class="compare-desc">Like changing an outfit for the words!</div></div>
+            </div>
+          </div>
+
+          <div class="question-box" style="background:rgba(144,85,255,0.08);">
+            <div class="question-big">If the crashing problem was fixed, why didn't anyone move the letters?</div>
+            <div class="question-hint">Because millions of fingers already knew QWERTY by heart!</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="change-cards">
+            <div class="change-card yay"><div class="change-card-label yay-l">Yay! &#127881;</div><div class="change-card-text">Faster! Lighter! No more crashing! Change the fonts!</div></div>
+            <div class="change-card aww"><div class="change-card-label aww-l">Aww&hellip;</div><div class="change-card-text">That big, satisfying THUNK got quieter</div></div>
+          </div>
+
+          <div class="carried-box purple-carried">
+            <div class="carried-label" style="color:var(--b4-primary);">What Got Passed Along &rarr;</div>
+            <div class="carried-text">QWERTY survived! The problem it was made for was gone, but the layout was stuck in everyone's fingers. Too late to change!</div>
+          </div>
+          <span class="page-number">10</span>
+        </div>`
+      ],
+
+      // ===================== SPREAD 5: COMPUTER KEYBOARD =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill digi">Digital</div>
+          <div class="story-title">The Computer</div>
+          <div class="story-title-color blue">Keyboard</div>
+          <div class="story-year">1970s &ndash; right now</div>
+          <div class="story-squig" style="background:var(--b1-primary);"></div>
+          <p class="story-text"><span class="big-letter blue">N</span>o more ink. No more paper. No more stamping. Now when you press a key, it sends a tiny <strong>electric signal</strong> to a screen. That's it!</p>
+          <p class="story-text">The keyboard could have put the letters in <strong>any order at all.</strong> Alphabetical! By how often you use them! Anything!</p>
+          <p class="story-text">But it chose <strong>QWERTY</strong>. Again.</p>
+          <p class="story-text">And here's something funny: some people started buying keyboards that are <strong>extra clicky on purpose.</strong> They missed the old clacking sound so much, they wanted it back!</p>
+          <span class="page-number">11</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">New Superpowers!<div class="block-header-line" style="background:var(--b1-primary);"></div></div>
+            <div class="compare-card" style="background:rgba(42,127,255,0.08);">
+              <div class="compare-emoji">&#9003;</div>
+              <div><div class="compare-label">BACKSPACE!</div><div class="compare-desc">For the first time ever, you can erase a mistake without starting over!</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-green-soft);">
+              <div class="compare-emoji">&#128203;</div>
+              <div><div class="compare-label">Copy and Paste!</div><div class="compare-desc">Write something once, put it anywhere. Like magic cloning for words.</div></div>
+            </div>
+            <div class="compare-card" style="background:var(--b1-accent2-soft);">
+              <div class="compare-emoji">&#128264;</div>
+              <div><div class="compare-label">People BUY extra-loud keyboards on purpose!</div><div class="compare-desc">They miss the old clacking sound so much they pay money to hear it again.</div></div>
+            </div>
+          </div>
+
+          <div class="try-box" style="border-color:var(--b1-primary); background:rgba(42,127,255,0.08);">
+            <div class="try-header" style="color:var(--b1-primary);">&#128065; Look at a keyboard near you!</div>
+            <div class="try-text">Find the top row of letter keys. Do you see Q-W-E-R-T-Y? That's the same order from 1873. It hasn't moved in over 150 years!</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="carried-box blue-carried">
+            <div class="carried-label" style="color:var(--b1-primary);">What Got Passed Along &rarr;</div>
+            <div class="carried-text">QWERTY. The click (now people choose to add it back!). And the Enter key &mdash; that's just the old line-lever, squished flat.</div>
+          </div>
+          <span class="page-number">12</span>
+        </div>`
+      ],
+
+      // ===================== SPREAD 6: ONSCREEN =====================
+      [
+        `<div style="padding-top:8px;">
+          <div class="era-pill virt">Virtual &bull; The Echo Lives Here!</div>
+          <div class="story-title">The Onscreen</div>
+          <div class="story-title-color pink">Keyboard</div>
+          <div class="story-year">2007 &ndash; right now!</div>
+          <div class="story-squig" style="background:var(--b1-pink);"></div>
+          <p class="story-text"><span class="big-letter pink">Y</span>ou are touching <strong>glass.</strong> Flat, smooth, perfectly silent glass. There are no buttons. There are no arms. There is nothing that could possibly get stuck.</p>
+          <p class="story-text">And yet&hellip; look at the letters. <strong>QWERTY.</strong> Still there. Still in the exact same spots from 1873.</p>
+          <p class="story-text">Your phone even makes a little <strong>click sound</strong> and a tiny <strong>buzz</strong> on your fingertip to <em>pretend</em> &mdash; to <em>pretend!</em> &mdash; that you just pushed a button that isn't there.</p>
+          <p class="story-text" style="font-size:17px;font-weight:700;color:var(--text-dark);text-align:center;margin-top:12px;">That is the echo.<br>A ghost of a machine,<br>haunting a piece of glass,<br>150 years later.</p>
+          <span class="page-number">13</span>
+        </div>`,
+
+        `<div style="padding-top:8px;">
+          <div class="block">
+            <div class="block-header">Spot the Ghosts!<div class="block-header-line" style="background:var(--b1-pink);"></div></div>
+            <div class="compare-card" style="background:var(--b1-pink-soft);">
+              <div class="compare-emoji">&#128123;</div>
+              <div><div class="compare-label">Ghost #1: The letters are in QWERTY order</div><div class="compare-desc">Made for a machine with metal arms. The glass has no arms!</div></div>
+            </div>
+            <div class="compare-card" style="background:rgba(144,85,255,0.08);">
+              <div class="compare-emoji">&#128123;</div>
+              <div><div class="compare-label">Ghost #2: The fake click sound</div><div class="compare-desc">A speaker pretends to be a typewriter from 1873!</div></div>
+            </div>
+            <div class="compare-card" style="background:rgba(42,127,255,0.08);">
+              <div class="compare-emoji">&#128123;</div>
+              <div><div class="compare-label">Ghost #3: The little buzz on your fingertip</div><div class="compare-desc">It pretends you pushed a button &mdash; but glass can't be pushed!</div></div>
+            </div>
+          </div>
+
+          <div class="try-box" style="border-color:var(--b1-pink); background:var(--b1-pink-soft);">
+            <div class="try-header" style="color:var(--b1-pink);">&#128241; Try It Right Now!</div>
+            <div class="try-text">Ask a grown-up if you can type something on their phone. Feel the buzz. Hear the click. Now you know &mdash; those are ghosts from 1873!</div>
+          </div>
+
+          <div style="height:12px;"></div>
+
+          <div class="carried-box pink-carried">
+            <div class="carried-label" style="color:var(--b1-pink);">&#128123; The Full Ghost Story</div>
+            <div class="carried-text">A letter arrangement made to stop metal arms from crashing &mdash; on a screen with no metal. A click from a machine that's gone. A buzz pretending to be a button that isn't there. These are the echoes!</div>
+          </div>
+
+          <div class="fun-fact" style="background:var(--b1-accent2-soft);">
+            <div class="fun-star">&#129300;</div>
+            <div class="fun-text">There are better ways to arrange letters on glass. But QWERTY stays because billions of thumbs already know it. The echo is too loud to stop!</div>
+          </div>
+          <span class="page-number">14</span>
+        </div>`
+      ]
+    ];
+
+    function openBook() { currentSpread=0; document.getElementById('bookshelfView').style.display='none'; document.getElementById('bookView').classList.add('active'); renderSpread(); }
+    function backToShelf() { document.getElementById('bookView').classList.remove('active'); document.getElementById('bookshelfView').style.display='flex'; }
+
+    function renderSpread() {
+      const l=document.getElementById('pageLeft'), r=document.getElementById('pageRight');
+      l.innerHTML=spreads[currentSpread][0]; r.innerHTML=spreads[currentSpread][1];
+      document.getElementById('prevBtn').classList.toggle('disabled',currentSpread===0);
+      document.getElementById('nextBtn').classList.toggle('disabled',currentSpread===spreads.length-1);
+      document.getElementById('openBook').classList.add('page-turning');
+      setTimeout(()=>document.getElementById('openBook').classList.remove('page-turning'),400);
+      l.scrollTop=0; r.scrollTop=0;
+      updatePath();
+      markSpreadVisited(currentSpread);
+    }
+
+    function updatePath() {
+      // Update dots
+      document.querySelectorAll('.path-step').forEach(step => {
+        const idx = parseInt(step.dataset.spread);
+        step.classList.remove('current', 'visited');
+        if (idx === currentSpread) step.classList.add('current');
+        else if (idx < currentSpread) step.classList.add('visited');
+      });
+      // Update connectors
+      document.querySelectorAll('.path-connector').forEach(conn => {
+        const afterIdx = parseInt(conn.dataset.after);
+        if (afterIdx < currentSpread) conn.classList.add('filled');
+        else conn.classList.remove('filled');
+      });
+    }
+
+    function nextPage(){if(currentSpread<spreads.length-1){currentSpread++;renderSpread();}}
+    function prevPage(){if(currentSpread>0){currentSpread--;renderSpread();}}
+    function goToSpread(i){currentSpread=i;renderSpread();}
+  </script>
+</body>
+</html>
